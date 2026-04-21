@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMAR GLAL - منصة الشرح التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-bold tracking-wider">OMAR GLAL</h1>
+            <nav class="hidden md:flex space-x-4 space-x-reverse">
+                <button onclick="filterContent('all')" class="hover:text-indigo-200 transition">الكل</button>
+                <button onclick="filterContent('فيديو')" class="hover:text-indigo-200 transition">فيديوهات</button>
+                <button onclick="filterContent('رابط')" class="hover:text-indigo-200 transition">روابط</button>
+                <button onclick="filterContent('ملف')" class="hover:text-indigo-200 transition">ملفات</button>
+            </nav>
+            <button onclick="toggleModal(true)" class="bg-white text-indigo-700 px-6 py-2 rounded-full font-bold hover:bg-indigo-50 transition shadow-md">
+                + إضافة محتوى
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Intro -->
+        <div class="mb-10 text-center">
+            <h2 class="text-4xl font-extrabold text-gray-800 mb-2">مرحباً بك في منصتك التعليمية</h2>
+            <p class="text-gray-600 text-lg">نظم شروحاتك، فيديوهاتك، وملفاتك في مكان واحد وبشكل احترافي.</p>
+        </div>
+
+        <!-- Filter Tabs (Mobile) -->
+        <div class="flex flex-wrap gap-2 mb-8 justify-center md:hidden">
+            <button onclick="filterContent('all')" class="bg-indigo-100 text-indigo-700 px-4 py-1 rounded-lg">الكل</button>
+            <button onclick="filterContent('فيديو')" class="bg-white px-4 py-1 rounded-lg shadow">فيديوهات</button>
+            <button onclick="filterContent('رابط')" class="bg-white px-4 py-1 rounded-lg shadow">روابط</button>
+            <button onclick="filterContent('ملف')" class="bg-white px-4 py-1 rounded-lg shadow">ملفات</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-r-4 border-indigo-500">
+                <h3 class="text-gray-500 text-sm">إجمالي المحتوى</h3>
+                <p id="total-count" class="text-3xl font-bold text-gray-800">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-r-4 border-green-500">
+                <h3 class="text-gray-500 text-sm">التصنيفات المتاحة</h3>
+                <p class="text-3xl font-bold text-gray-800">3</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-r-4 border-orange-500">
+                <h3 class="text-gray-500 text-sm">آخر تحديث</h3>
+                <p id="last-update" class="text-sm font-medium text-gray-800">اليوم</p>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div id="content-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Items will be injected here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-20">
+            <div class="text-6xl mb-4">📂</div>
+            <h3 class="text-xl text-gray-500">لا يوجد محتوى حالياً، ابدأ بإضافة أول ملف لك!</h3>
+        </div>
+    </main>
+
+    <!-- Modal for adding content -->
+    <div id="add-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-[60] flex items-center justify-center opacity-0 pointer-events-none p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="bg-indigo-700 p-4 text-white flex justify-between items-center">
+                <h3 class="text-xl font-bold">إضافة محتوى جديد</h3>
+                <button onclick="toggleModal(false)" class="text-2xl">&times;</button>
+            </div>
+            <form id="add-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-gray-700 mb-1">عنوان المحتوى</label>
+                    <input type="text" id="title" required class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="مثلاً: شرح الدرس الأول">
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-1">نوع المحتوى</label>
+                    <select id="type" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="فيديو">فيديو</option>
+                        <option value="ملف">ملف (PDF / Word)</option>
+                        <option value="رابط">رابط خارجي</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-1">الرابط (URL)</label>
+                    <input type="url" id="url" required class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://...">
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-1">وصف قصير (اختياري)</label>
+                    <textarea id="desc" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" rows="2"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-indigo-700 text-white py-3 rounded-lg font-bold hover:bg-indigo-800 transition shadow-lg">حفظ المحتوى</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let contentItems = JSON.parse(localStorage.getItem('omar_glal_content')) || [];
+
+        const form = document.getElementById('add-form');
+        const grid = document.getElementById('content-grid');
+        const emptyState = document.getElementById('empty-state');
+        const totalCountEl = document.getElementById('total-count');
+
+        // Toggle Modal
+        function toggleModal(show) {
+            const modal = document.getElementById('add-modal');
+            if (show) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                form.reset();
+            }
+        }
+
+        // Add Content
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                title: document.getElementById('title').value,
+                type: document.getElementById('type').value,
+                url: document.getElementById('url').value,
+                desc: document.getElementById('desc').value,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+
+            contentItems.push(newItem);
+            saveAndRender();
+            toggleModal(false);
+            showNotification('تمت الإضافة بنجاح');
+        });
+
+        function saveAndRender() {
+            localStorage.setItem('omar_glal_content', JSON.stringify(contentItems));
+            renderItems(contentItems);
+        }
+
+        function deleteItem(id) {
+            if(confirm('هل أنت متأكد من حذف هذا المحتوى؟')) {
+                contentItems = contentItems.filter(item => item.id !== id);
+                saveAndRender();
+                showNotification('تم الحذف بنجاح');
+            }
+        }
+
+        function filterContent(type) {
+            if (type === 'all') {
+                renderItems(contentItems);
+            } else {
+                const filtered = contentItems.filter(item => item.type === type);
+                renderItems(filtered);
+            }
+        }
+
+        function renderItems(items) {
+            grid.innerHTML = '';
+            totalCountEl.innerText = items.length;
+
+            if (items.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                items.forEach(item => {
+                    const icon = item.type === 'فيديو' ? '🎬' : item.type === 'ملف' ? '📄' : '🔗';
+                    const color = item.type === 'فيديو' ? 'indigo' : item.type === 'ملف' ? 'green' : 'blue';
+
+                    const card = `
+                        <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden border border-gray-100 flex flex-col">
+                            <div class="h-2 bg-${color}-500"></div>
+                            <div class="p-6 flex-grow">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="text-3xl">${icon}</span>
+                                    <span class="bg-${color}-100 text-${color}-700 text-xs px-2 py-1 rounded-full font-bold">${item.type}</span>
+                                </div>
+                                <h4 class="text-xl font-bold text-gray-800 mb-2 truncate">${item.title}</h4>
+                                <p class="text-gray-500 text-sm mb-4 line-clamp-2">${item.desc || 'لا يوجد وصف متاح'}</p>
+                                <div class="text-xs text-gray-400 mb-4 font-mono">تاريخ الإضافة: ${item.date}</div>
+                            </div>
+                            <div class="p-4 bg-gray-50 flex gap-2 border-t border-gray-100">
+                                <a href="${item.url}" target="_blank" class="flex-grow bg-indigo-600 text-white text-center py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 transition">عرض المحتوى</a>
+                                <button onclick="deleteItem(${item.id})" class="bg-red-50 text-red-600 px-3 py-2 rounded-lg hover:bg-red-100 transition">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML += card;
+                });
+            }
+        }
+
+        function showNotification(msg) {
+            const div = document.createElement('div');
+            div.className = "fixed bottom-5 left-5 bg-gray-800 text-white px-6 py-3 rounded-xl shadow-2xl z-[100] transform transition-all duration-500";
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => {
+                div.style.opacity = '0';
+                setTimeout(() => div.remove(), 500);
+            }, 3000);
+        }
+
+        // Initial Render
+        window.onload = () => renderItems(contentItems);
+    </script>
+
+</body>
+</html>
